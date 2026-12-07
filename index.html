@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCM Personality Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, coaching, bilingual — a self-check and a field guide, not a verdict
+   IDEA: the PCM "condominium" — six floors, base on the ground, built as you answer
+   PICTURE: a live six-floor building beside each question; six colour-coded type cards in the guide
+   COLOUR and TYPE: ice ground, deep ink, hot pink accent, six floor hues; Space Grotesk + Inter + Noto Sans SC
+   LAYOUT: one question per screen with the building at right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef6f8,#08202a);--card:light-dark(#fff,#0e2d3a);--ink:light-dark(#06222e,#e4f1f5);--mute:light-dark(#4b6470,#9bb5bf);--line:light-dark(#d3e3e8,#1d4352);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",system-ui,sans-serif;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto}
+header b{font-family:"Space Grotesk";font-size:18px}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="band" style="padding-bottom:0">
+ <header>
+  <b id="brand">PCM Personality Check</b>
+  <div class="nav">
+   <button class="pill" data-go="home" id="nHome">Home</button>
+   <button class="pill" data-go="guide" id="nGuide">Type guide</button>
+   <button class="pill" data-go="compat" id="nCompat">Compare</button>
+   <button class="pill" data-go="hist" id="nHist">History</button>
+   <button class="pill" data-lang="en" id="lEn">EN</button>
+   <button class="pill" data-lang="zh" id="lZh">中文</button>
+   <button class="pill" id="pyB" aria-pressed="false" hidden>拼音</button>
+  </div>
+ </header>
+</div>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.wrap.one{grid-template-columns:minmax(0,1fr)}
+.side{position:sticky;top:16px}
+.wrap.one .side{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+.condo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.roof{height:22px;margin:0 18px;background:var(--ink);clip-path:polygon(6% 100%,50% 0,94% 100%);opacity:.85}
+.floors{display:flex;flex-direction:column;gap:4px;border:3px solid var(--ink);border-top:0;padding:6px;border-radius:0 0 8px 8px}
+.fl{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;align-items:center;gap:8px;height:38px;font-size:14px}
+.fl b{font-family:"Space Grotesk","Noto Sans SC";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:100%;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .4s ease}
+.fl span{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.prog{margin-top:10px;font-size:14px;color:var(--mute)}
+.prog div{height:6px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--hot);transition:width .3s}
+</style>
+<div class="band">
+ <div class="wrap one" id="wrap">
+  <main id="main" aria-live="polite"></main>
+  <aside class="side">
+   <div class="condo">
+    <h3 style="font-size:19px" id="cTitle">Condominium</h3>
+    <div class="roof"></div>
+    <div class="floors" id="floors"></div>
+    <div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div>
+   </div>
+  </aside>
+ </div>
+</div>
+
+<style>
+.hero h1{font-size:clamp(30px,5vw,48px)}
+.hero p{max-width:64ch;margin:.3em 0}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+@media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:150px}
+.mode h3{font-size:22px;margin:0}
+.mode:hover{border-color:var(--hot)}
+.mode .k{margin-top:auto;font-size:13px;font-weight:600;color:var(--hot)}
+input[type=text]{font:inherit;font-size:16px;width:100%;max-width:320px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.sec{font-size:13px;font-weight:600;color:var(--hot)}
+.qh{font-size:clamp(22px,3vw,28px);margin:.3em 0 .6em}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:transparent}
+.opt:hover{border-color:var(--ink)}
+.opt .L{font-family:"Space Grotesk";font-weight:700;color:var(--mute)}
+.opt.m{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.l{background:color-mix(in srgb,var(--mute) 22%,transparent);text-decoration:line-through}
+.opt em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--hot);color:#fff}
+.sc{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.sc button{min-height:48px;border:1px solid var(--line);background:transparent;border-radius:10px;font-weight:600;font-size:14px;padding:4px}
+.sc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.step{font-weight:600;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent}
+.go{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--hot);color:#fff;font-weight:700}
+</style>
+
+<style>
+.res h2{font-size:clamp(28px,4vw,42px)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:14px;padding:14px 16px;color:#fff}
+.box small{opacity:.92;font-size:13px}
+.box h3{font-size:28px;margin:.1em 0 .15em}
+.box p{margin:0;font-size:15px}
+.conf{display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:99px;padding:1px 8px;margin-top:6px}
+dl{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 14px;margin:10px 0}
+dt{color:var(--mute);font-size:14px}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}}
+.ex{border-left:4px solid var(--hot);padding:8px 12px;margin:10px 0;background:color-mix(in srgb,var(--hot) 7%,transparent);border-radius:0 8px 8px 0}
+.ex .zh{font-size:17px;font-weight:700}.ex .py{font-size:14px;color:var(--mute);font-style:italic}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.two ul{margin:.2em 0;padding-left:1.1em}
+.h4{font-family:"Space Grotesk","Noto Sans SC";font-weight:700;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.jump a{flex:none;text-decoration:none;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px}
+.tcard{border-top:8px solid;margin:16px 0}
+.tcard h2{font-size:clamp(26px,4vw,36px);margin-bottom:.1em}
+.tcard .sub{font-size:16px;color:var(--mute);margin-bottom:10px}
+html{scroll-padding-top:16px}
+ruby{ruby-position:over}rt{font-size:10px;font-weight:400;color:var(--mute);letter-spacing:0}rp{display:none}
+.rubyon{line-height:2.1}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hl b{font-family:"Space Grotesk","Noto Sans SC"}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+@media(max-width:600px){.cg{grid-template-columns:minmax(0,1fr)}}
+.cg label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.cg input[type=text]{max-width:none}
+.blk{margin-top:18px}
+.blk h3{font-size:20px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line)}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=['#2f6fd6','#7a3fc4','#d94a72','#2f9a8a','#e57d14','#b38f00'];
+
+/* ---------- six type profiles (en / zh) ---------- */
+const TY=[
+{n:["Thinker","思考者"],py:"sīkǎozhě",
+ ess:["Takes in the world through thoughts. Identifies facts, organises, plans.","通过思考认识世界：分析事实、整理、规划。"],
+ per:["Thoughts — facts, logic, data","思考——事实、逻辑、数据"],
+ str:["Logical, responsible, organised. A reliable planner who thinks things through.","有逻辑、负责任、有条理。可靠的规划者，凡事想清楚。"],
+ wk:["Can seem cold or overly detailed; struggles with feelings talk; gets controlling under stress.","可能显得冷淡、细节过多；不擅长谈感受；压力下控制欲变强。"],
+ ch:["Requestive — questions and information","询问式——提问、交换信息"],
+ need:["Recognition for work done well; time structure","工作做得好被认可；时间有结构"],
+ dr:["“Be perfect (for me)” — over-explains, over-qualifies","“要完美（对自己）”——过度解释、补充太多"],
+ st:["Over-controls, critical about time, money and order → feels nobody appreciates them","过度控制，对时间、钱、秩序挑剔 → 觉得没人欣赏自己"],
+ do:[["Give facts and clear options","Respect their time and schedule","Ask for their analysis"],["给事实和清楚的选项","尊重他们的时间安排","请教他们的分析"]],
+ dont:[["Vague plans","Emotional pressure","Last-minute changes"],["计划模糊","情绪施压","临时变卦"]],
+ ex:{en:"“Here are the two options and the numbers — what's your take?”",zh:"这两个选项和数字给你看看，你怎么看？",py:"Zhè liǎng gè xuǎnxiàng hé shùzì gěi nǐ kànkan, nǐ zěnme kàn?"},
+ px:{en:"“The plan you put together last time was really thorough — impressive.”",zh:"你上次做的计划很周到，我很佩服。",py:"Nǐ shàng cì zuò de jìhuà hěn zhōudào, wǒ hěn pèifú."}},
+{n:["Persister","坚持者"],py:"jiānchízhě",
+ ess:["Takes in the world through opinions. Evaluates and judges by values.","通过观点认识世界：评估，并以价值观判断。"],
+ per:["Opinions — values, right vs wrong","观点——价值观、对与错"],
+ str:["Dedicated, conscientious, observant. Loyal and keeps promises.","敬业、尽责、观察入微。忠诚，说到做到。"],
+ wk:["Can be judgmental, rigid or preachy; slow to trust; sees others' faults first.","可能爱评判、固执、爱说教；不轻易信任；先看到别人的错。"],
+ ch:["Requestive — ask for their opinion","询问式——请教意见"],
+ need:["Recognition of their convictions and commitment","信念和付出被认可"],
+ dr:["“Be perfect (for you)” — focuses on what others do wrong","“要完美（对别人）”——盯着别人做错的地方"],
+ st:["Pushes beliefs, lectures, turns suspicious → feels let down and alone","强推信念、说教、起疑心 → 觉得被辜负、只能靠自己"],
+ do:[["Ask “what do you think?”","Keep your word, every time","Respect their values even when you differ"],["问“你怎么看？”","每次都说到做到","看法不同也尊重其价值观"]],
+ dont:[["Breaking promises","Mocking their beliefs","Being flaky"],["食言","嘲笑其信念","不靠谱"]],
+ ex:{en:"“I'd really value your view — what do you think is the right call?”",zh:"我很想听听你的看法——你觉得怎样做才对？",py:"Wǒ hěn xiǎng tīngting nǐ de kànfǎ — nǐ juéde zěnyàng zuò cái duì?"},
+ px:{en:"“I really admire the principles you stick to.”",zh:"我很欣赏你做事的原则和坚持。",py:"Wǒ hěn xīnshǎng nǐ zuòshì de yuánzé hé jiānchí."}},
+{n:["Harmonizer","和谐者"],py:"héxiézhě",
+ ess:["Takes in the world through emotions. Feels people and atmosphere first.","通过情感认识世界：先感受人与氛围。"],
+ per:["Emotions — how people feel","情感——别人的感受"],
+ str:["Compassionate, sensitive, warm. Makes people feel cared for.","有同情心、敏感、温暖。让人感到被照顾。"],
+ wk:["Over-pleases, finds it hard to say no, takes things personally, blames self.","过度讨好、不会拒绝、容易往心里去、爱自责。"],
+ ch:["Nurturative — warm and caring","关怀式——温暖、体贴"],
+ need:["Recognition as a person; sensory comfort","作为“人”被认可；感官上的舒适"],
+ dr:["“Please you” — over-adapts to others","“讨好你”——过度迁就别人"],
+ st:["Careless mistakes, puts self down → feels unloved","粗心犯错、贬低自己 → 觉得不被爱"],
+ do:[["Warmth first, then the topic","Notice small comforts","Say you like them, not just what they do"],["先温暖，后正事","留意小小的舒适细节","表达你喜欢“他/她这个人”"]],
+ dont:[["Coldness","Purely transactional talk","Harsh criticism"],["冷淡","只谈事情","严厉批评"]],
+ ex:{en:"“So glad you're here. How are you feeling about it?”",zh:"有你在真好。你现在感觉怎么样？",py:"Yǒu nǐ zài zhēn hǎo. Nǐ xiànzài gǎnjué zěnmeyàng?"},
+ px:{en:"“You've had a long day — let me treat you to something good.”",zh:"今天辛苦了，我请你吃顿好的。",py:"Jīntiān xīnkǔ le, wǒ qǐng nǐ chī dùn hǎo de."}},
+{n:["Imaginer","想象者"],py:"xiǎngxiàngzhě",
+ ess:["Takes in the world through reflection. Imagines and processes inwardly.","通过内省认识世界：在心里想象、消化。"],
+ per:["Inactions — reflecting, imagining","内省——反思、想象"],
+ str:["Calm, imaginative, reflective. Works well alone; steady in a crisis.","冷静、有想象力、善于反思。能独立工作，危机中稳得住。"],
+ wk:["Passive, slow to reply, withdraws, hard to read, waits to be told.","被动、回复慢、容易退缩、难读懂、等别人开口。"],
+ ch:["Directive — short, clear instructions","指令式——简短、明确"],
+ need:["Solitude — time and space alone","独处——一个人的时间和空间"],
+ dr:["“Be strong (for me)” — holds back, waits","“要坚强（对自己）”——忍着、等着"],
+ st:["Withdraws, leaves things unfinished → feels unwanted","退缩、事情搁着不做 → 觉得没人需要自己"],
+ do:[["Make clear, concrete proposals","Give space; let them reply in their time","Don't take silence personally"],["给清楚、具体的提议","给空间，让对方按自己的节奏回","别把沉默当成针对你"]],
+ dont:[["Crowding them","Pushing for instant replies","Vague “what do you want to do?”"],["紧逼","催着要即时回复","含糊的“你想做什么？”"]],
+ ex:{en:"“No rush. When you've had time with it, tell me your plan.”",zh:"不急，你自己想好了再告诉我。",py:"Bù jí, nǐ zìjǐ xiǎng hǎo le zài gàosu wǒ."},
+ px:{en:"“Rest well this weekend — no need to reply.”",zh:"这周末你好好休息，不用回我。",py:"Zhè zhōumò nǐ hǎohǎo xiūxi, búyòng huí wǒ."}},
+{n:["Rebel","叛逆者"],py:"pànnìzhě",
+ ess:["Takes in the world through reactions. Likes it or doesn't.","通过反应认识世界：喜欢，或者不喜欢。"],
+ per:["Reactions — likes and dislikes","反应——喜欢与讨厌"],
+ str:["Spontaneous, creative, playful. Brings energy and fun.","随性、有创意、爱玩。带来活力和乐趣。"],
+ wk:["Impulsive, easily bored, blames others, avoids serious talk.","冲动、容易无聊、爱怪别人、逃避严肃话题。"],
+ ch:["Emotive — playful and energetic","情绪式——活泼、有能量"],
+ need:["Playful contact — fun","好玩的互动——乐趣"],
+ dr:["“Try hard” — gets confused, can't get to the point","“要努力”——绕圈子、说不到重点"],
+ st:["Blames others, “yes, but…” → feels rejected","怪别人、“是啊，但是……” → 觉得被排斥"],
+ do:[["Use humour and energy","Tease playfully","Keep it light and new"],["用幽默和热情","调皮地逗一逗","保持轻松、新鲜"]],
+ dont:[["Lecturing","Rigid rules","Staying serious too long"],["说教","死板的规定","长时间太严肃"]],
+ ex:{en:"“Okay this is hilarious — you HAVE to see this!”",zh:"哈哈，这个太好笑了，你一定要看！",py:"Hāha, zhège tài hǎoxiào le, nǐ yídìng yào kàn!"},
+ px:{en:"“Come on, let's go do something fun!”",zh:"走，我们去玩点好玩的！",py:"Zǒu, wǒmen qù wán diǎn hǎowán de!"}},
+{n:["Promoter","推动者"],py:"tuīdòngzhě",
+ ess:["Takes in the world through actions. Sees what's happening now and moves.","通过行动认识世界：看清当下，马上行动。"],
+ per:["Actions — what's happening now","行动——当下发生什么"],
+ str:["Adaptable, persuasive, charming. Resourceful and great in a crisis.","灵活、会说服人、有魅力。机智，危机中很强。"],
+ wk:["Impatient, takes shortcuts, can manipulate, little patience for feelings talk.","没耐心、爱走捷径、可能操控别人、对谈感受没耐心。"],
+ ch:["Directive — firm and to the point","指令式——坚定、直接"],
+ need:["Incidence — excitement, quick payoffs","刺激——兴奋、快速回报"],
+ dr:["“Be strong (for you)” — expects others to fend for themselves","“要坚强（对别人）”——觉得别人该自己搞定"],
+ st:["Bends rules, creates drama, manipulates → feels abandoned","钻空子、制造戏剧性、操控 → 觉得被抛弃"],
+ do:[["Be direct and confident","Offer a challenge and action","Keep it short"],["直接、自信","提供挑战和行动","简短"]],
+ dont:[["Long explanations","Hesitation","Guilt trips"],["长篇解释","犹豫不决","用内疚绑架"]],
+ ex:{en:"“Bet you can't get this done by Friday. Deal?”",zh:"敢不敢周五前搞定？赌一把！",py:"Gǎn bu gǎn zhōuwǔ qián gǎodìng? Dǔ yì bǎ!"},
+ px:{en:"“I've got an exciting plan — you in?”",zh:"我有个刺激的计划，敢不敢来？",py:"Wǒ yǒu gè cìjī de jìhuà, gǎn bu gǎn lái?"}}
+];
+
+/* ---------- interaction style, setting, channel, stress recovery ---------- */
+const MS=[["Democratic — ask for their input and decide together","民主式——征求意见，一起决定"],["Democratic — invite their opinion before deciding","民主式——决定前先问他们的意见"],["Benevolent — warm, caring and personal","关怀式——温暖、体贴、有人情味"],["Autocratic — clear direction, then leave them to it","指令式——给清楚指示，然后让他们自己做"],["Laissez-faire — freedom, light rules, room to create","放任式——给自由、少规矩、留空间去创造"],["Autocratic — firm, clear, to the point","指令式——坚定、清楚、直接"]];
+const ENV=[["Alone or one-to-one","独处或一对一"],["Alone or one-to-one","独处或一对一"],["Groups — warm, friendly company","群体——温暖友善的人群"],["Alone — quiet, private space","独处——安静、私人的空间"],["Groups — lively, playful company","群体——热闹好玩的人群"],["Moving from group to group; exciting places","在不同人群间穿梭；刺激的地方"]];
+const QUIET=[1,1,0,1,0,0];
+const CHN=[0,0,1,2,3,2];
+const CHT={"01":["Your questions and facts can feel cold to them. Open with warmth, then ask.","你的提问和事实可能让对方觉得冷。先给温暖，再提问。"],"02":["Open questions can feel like pressure. Give one clear proposal instead.","开放式问题可能让对方有压力。改成给一个清楚的提议。"],"03":["Questions and data can feel dull. Lead with energy and fun.","提问和数据可能显得无聊。先用热情和乐趣开场。"],"10":["Feelings-first can seem off-topic to them. Share the information or ask their view.","先谈感受可能让对方觉得离题。直接给信息或问他们的看法。"],"12":["Lots of warmth can feel like too much. Keep it brief and clear.","太多温情可能让对方吃不消。简短、清楚就好。"],"13":["Gentle care feels a bit flat to them. Add playfulness.","温柔关怀对他们来说有点平淡。加点玩心。"],"20":["Short instructions can feel bossy. Ask for their thinking or opinion.","简短的指令可能显得霸道。问问他们的想法或意见。"],"21":["Brief, direct messages can feel cold. Add warmth and care.","简短直接的信息可能显得冷。加点温暖和关心。"],"23":["Orders kill the fun. Make it playful.","命令会扫兴。换个好玩的方式说。"],"30":["Jokes can feel unserious. Get to the point with facts or views.","玩笑可能显得不认真。用事实或观点直接讲重点。"],"31":["Teasing may sting. Keep it warm and kind.","逗弄可能会刺痛对方。保持温暖、友善。"],"32":["Playfulness can feel like noise. Be short and clear.","玩闹可能显得吵。简短清楚就好。"]};
+const REC=[
+ {d1:["Give clear structure and recognise their work.","给清楚的结构，认可他们的工作。"],d2:["Don't argue the details. Acknowledge their effort and agree a time plan together.","别争细节。肯定他们的付出，一起定好时间计划。"],ln:{en:"“You've put real thought into this — let's set a clear plan together.”",zh:"你在这件事上花了很多心思，我们一起定个清楚的计划吧。",py:"Nǐ zài zhè jiàn shì shang huā le hěn duō xīnsi, wǒmen yìqǐ dìng gè qīngchu de jìhuà ba."}},
+ {d1:["Ask their opinion and acknowledge their commitment.","问他们的意见，肯定他们的投入。"],d2:["Don't debate their beliefs. Recognise their values and ask what matters most to them.","别和他们辩信念。认可其价值观，问他们最在乎什么。"],ln:{en:"“I know this matters to you. What do you think is most important here?”",zh:"我知道这件事对你很重要。你觉得最重要的是什么？",py:"Wǒ zhīdào zhè jiàn shì duì nǐ hěn zhòngyào. Nǐ juéde zuì zhòngyào de shì shénme?"}},
+ {d1:["Offer warmth and reassurance that you like them.","给温暖，让他们安心你是喜欢他们的。"],d2:["Don't point out their mistakes. Comfort first — food, a calm place, a kind word.","别指出他们的错。先安抚——吃点东西、找个安静地方、说句暖心话。"],ln:{en:"“Hey, you're doing fine. Come, let's get something warm to eat.”",zh:"别担心，你已经做得很好了。走，我们去吃点热的。",py:"Bié dānxīn, nǐ yǐjīng zuò de hěn hǎo le. Zǒu, wǒmen qù chī diǎn rè de."}},
+ {d1:["Give one clear direction, then space.","给一个清楚的方向，然后给空间。"],d2:["Don't chase. Send one short, clear message with an easy reply, then wait.","别追。发一条简短清楚、容易回复的信息，然后等。"],ln:{en:"“No pressure. Just reply ‘yes’ or ‘later’ when you're ready.”",zh:"没压力。准备好了，回我“好”或“晚点”就行。",py:"Méi yālì. Zhǔnbèi hǎo le, huí wǒ “hǎo” huò “wǎndiǎn” jiù xíng."}},
+ {d1:["Make playful contact.","用好玩的方式互动。"],d2:["Don't scold the blaming. Lighten the mood with humour, then solve it together.","别责备他们的抱怨。先用幽默缓和气氛，再一起解决。"],ln:{en:"“Okay, no more grumpy face — bubble tea's on me?”",zh:"好啦，别板着脸了——我请你喝奶茶？",py:"Hǎo la, bié bǎnzhe liǎn le — wǒ qǐng nǐ hē nǎichá?"}},
+ {d1:["Offer excitement or a challenge.","提供刺激或挑战。"],d2:["Don't get pulled into the drama. Be firm, set a clear limit, and offer action.","别被卷进戏剧里。态度坚定，划清界线，然后给行动。"],ln:{en:"“Enough talking — let's go and sort it out now.”",zh:"别说了，我们现在就去搞定。",py:"Bié shuō le, wǒmen xiànzài jiù qù gǎodìng."}}];
+const D3=["At the 3rd degree, the person is in real pain. Stay calm and kind, meet their need without conditions, and don't argue. If the low mood lasts or they talk about not coping, encourage them to speak to a counsellor or doctor.","到了第三级，对方是真的很痛苦。保持冷静和善意，无条件地满足其需求，不要争辩。如果低落持续，或对方说撑不下去，请鼓励他们找辅导员或医生谈谈。"];
+
+/* ---------- self test items ---------- */
+const BASE=[
+[["A new project lands on your desk. First you…","接到一个新项目，你首先会…"],[["map out the steps and gather the facts","列出步骤，收集事实"],["decide what matters most and whether it's worth doing","判断什么最重要、值不值得做"],["check who's involved and how they feel","看看有谁参与、大家感觉如何"],["think about it quietly on your own first","先自己安静地想一想"],["look for the fun or creative angle","找好玩或有创意的切入点"],["jump in and get something moving","马上动手，先推进起来"]]],
+[["At a party you're most likely to be…","在聚会上，你最可能…"],[["in a focused one-to-one chat on an interesting topic","和一个人深聊一个有趣的话题"],["debating something you care about","和人辩论你在乎的事"],["making sure everyone is fed and included","照顾大家吃好、没人被冷落"],["on the edge, happily watching, leaving early","待在一边安静观察，早点离开"],["the one making people laugh","逗大家笑的那个人"],["working the room, meeting useful people","四处交际，认识有用的人"]]],
+[["Your ideal weekend…","你理想的周末…"],[["a planned schedule and a project to finish","有计划的安排，完成一个项目"],["something meaningful — a duty or commitment kept","做有意义的事——尽责任、守承诺"],["cosy time with loved ones and good food","和亲人窝在一起，吃好吃的"],["unscheduled time alone to recharge","没有安排，一个人充电"],["something spontaneous and fun","来一场说走就走的乐子"],["an adventure — new place, a thrill, some risk","冒险——新地方、刺激、带点风险"]]],
+[["When you text people you tend to…","发信息时你通常…"],[["give complete, precise information","信息完整、准确"],["share your view and what should happen","表达看法，以及应该怎么做"],["ask how they are, with warm words and ❤️","问候对方，用温暖的话和❤️"],["keep it short and reply when you're ready","简短，想好了再回"],["send memes, jokes and lots of reactions","发表情包、笑话、各种反应"],["keep it brief and action-focused — “7pm?”","简短直接、以行动为主——“7点？”"]]],
+[["What annoys you most in others…","别人最让你受不了的是…"],[["sloppy thinking and wasted time","思路混乱、浪费时间"],["broken promises and lack of commitment","不守承诺、没有责任心"],["coldness and unkindness","冷漠、待人不友善"],["being crowded or pushed to talk","被围着、被逼着说话"],["boring, rigid, too-serious people","无聊、死板、太严肃"],["indecision and talk without action","犹豫不决、光说不做"]]],
+[["The compliment that lands best…","最打动你的赞美…"],[["“Your analysis was spot on.”","“你的分析一针见血。”"],["“I respect your values and dedication.”","“我很尊重你的原则和付出。”"],["“I love being around you.”","“和你在一起很舒服。”"],["“Take your time — I trust you to handle it.”","“慢慢来，我相信你能搞定。”"],["“You're so much fun!”","“你真的太好玩了！”"],["“Nobody else could have pulled that off.”","“这事只有你能搞定！”"]]],
+[["In a disagreement you…","意见不合时你会…"],[["lay out the logic and evidence","摆出逻辑和证据"],["stand firm on what's right","坚持对的立场"],["smooth things over so no one gets hurt","尽量缓和，不让人受伤"],["go quiet and withdraw to think","沉默，退开自己想"],["react strongly, then joke it off","反应很大，然后一笑带过"],["negotiate hard to win","强势谈判，争取赢"]]],
+[["Your workspace is usually…","你的工作空间通常…"],[["organised, with schedules and lists","整齐，有日程表和清单"],["full of meaningful items — awards, quotes, mementos","有意义的物件——奖状、格言、纪念品"],["personal — plants, photos, soft light","有温度——植物、照片、柔和灯光"],["simple, quiet, minimal","简单、安静、极简"],["colourful, a bit messy, fun objects","色彩丰富、有点乱、有好玩的小东西"],["functional, with a premium or flashy touch","实用，带点高级或抢眼的东西"]]],
+[["Learning something new, you prefer…","学新东西时你喜欢…"],[["structured material, step by step","有结构、循序渐进的资料"],["a respected expert whose values you trust","跟一位信得过的专家学"],["a warm teacher and a friendly group","温暖的老师和友善的同学"],["clear instructions, then practising alone","清楚的指示，然后自己练"],["hands-on, playful, game-like","动手玩、游戏化"],["learning by doing it for real, with stakes","直接实战，有输赢"]]],
+[["People who know you well would say you're…","了解你的人会说你…"],[["logical and responsible","有逻辑、负责任"],["dedicated and principled","敬业、有原则"],["warm and caring","温暖、体贴"],["calm and imaginative","冷静、有想象力"],["spontaneous and funny","随性、幽默"],["charming and adaptable","有魅力、适应力强"]]],
+[["For a big decision you rely most on…","做重大决定时你最依赖…"],[["data and pros and cons","数据和利弊分析"],["your values and convictions","你的价值观和信念"],["how it affects the people you love","对你所爱的人有什么影响"],["time alone to let it settle","一个人静静地让它沉淀"],["gut feel — do you like it or not","直觉——喜不喜欢"],["spotting the opportunity and moving fast","抓住机会，快速行动"]]],
+[["Words you often use…","你常说的话…"],[["“What are the options? Here's the data.”","“有哪些选项？数据是这样的。”"],["“In my opinion… we should…”","“我认为……我们应该……”"],["“I feel… I'm comfortable with…”","“我觉得……我比较舒服的是……”"],["“Let me think about it.”","“让我想想。”"],["“Wow, love it!” / “Ugh!”","“哇！太喜欢了！”/“烦死了！”"],["“Bottom line — let's make it happen.”","“说重点——搞定它。”"]]],
+[["Under a tight deadline you…","截止日期很紧时你…"],[["re-plan and work longer","重新规划，加班赶"],["push yourself and others to deliver as promised","逼自己和别人兑现承诺"],["worry about letting people down","担心让别人失望"],["want to be told exactly what to do","需要明确告诉你具体做什么"],["put it off, then do a creative sprint","先拖，再来一波创意冲刺"],["thrive — pressure energises you","越压越来劲"]]],
+[["As a child you were…","小时候的你…"],[["curious, asking how things work","好奇，爱问东西怎么运作"],["serious, with a strong sense of fairness","认真，很有是非感"],["sensitive and affectionate","敏感、黏人"],["dreamy, happy playing alone","爱发呆，一个人玩得很开心"],["playful and mischievous","调皮捣蛋"],["bold, testing limits","大胆，爱挑战底线"]]]
+];
+const DRV=[
+["I often add extra detail or qualifiers to be fully accurate.","我常加很多细节或补充说明，力求精确。"],
+["I notice what others should be doing better.","我常注意到别人哪里应该做得更好。"],
+["I find it hard to say no and put others first.","我很难说不，总把别人放在前面。"],
+["I hold back, wait to be told and keep feelings in.","我习惯忍着、等别人开口，把感受藏起来。"],
+["I sometimes struggle to get to the point.","我有时说不到重点，回答绕来绕去。"],
+["I expect people to handle things on their own, like I do.","我觉得别人应该像我一样自己搞定。"]];
+const PH=[
+[["Lately, what recharges you most?","最近，什么最能给你充电？"],[["finishing work and being recognised for it","把事做完并得到认可"],["having your views and efforts respected","你的意见和付出被尊重"],["affection and feeling cared for","被关爱、被照顾"],["time completely alone","完全独处的时间"],["laughing and playing with people","和人一起说笑玩闹"],["excitement — something new or risky","刺激——新鲜事或冒险"]]],
+[["Lately, what drains you most?","最近，什么最消耗你？"],[["chaos and no structure","混乱、没有条理"],["people not taking your values seriously","别人不把你的原则当回事"],["feeling unappreciated as a person","觉得自己不被珍惜"],["too many people, no alone time","人太多，没有独处时间"],["dullness and routine","沉闷、一成不变"],["being stuck with nothing happening","卡住了，什么都没发生"]]],
+[["Lately you look forward most to…","最近你最期待…"],[["a plan coming together","计划顺利落地"],["a commitment honoured, a cause moving","承诺被兑现、在乎的事有进展"],["cosy time with someone special","和特别的人温馨相处"],["a quiet day with no demands","安静、没人打扰的一天"],["a fun outing","好玩的出游"],["a thrill or a big win","一次刺激或大胜"]]],
+[["Lately, the best gift would be…","最近，最想收到的礼物是…"],[["“Great job — that was thorough.”","“做得很好，很周全。”"],["“I admire what you stand for.”","“我欣赏你坚持的东西。”"],["a hug, a warm meal, “I care about you”","一个拥抱、一顿热饭、“我在乎你”"],["an evening alone, no questions asked","一个人的夜晚，不被追问"],["a surprise packed with fun","一个充满乐趣的惊喜"],["a challenge with a big payoff","一个有大回报的挑战"]]],
+[["Lately, when your needs aren't met, you first…","最近需求没被满足时，你最先会…"],[["over-explain and over-detail","过度解释、讲太多细节"],["focus on what others are doing wrong","盯着别人做错的地方"],["over-adapt and can't say no","过度迁就，不会拒绝"],["wait passively to be told","被动等别人告诉你"],["get muddled — “I don't get it”","变得混乱——“我搞不懂”"],["expect others to fend for themselves","觉得别人该自己搞定"]]],
+[["Lately, if things get worse, you…","最近情况更糟时，你会…"],[["get controlling; irritated about time, money, order","控制欲变强，为时间、钱、秩序烦躁"],["push your views, lecture, turn suspicious","强推观点、说教、起疑心"],["make silly mistakes, put yourself down","犯低级错误、贬低自己"],["withdraw and leave things undone","退缩，事情搁着不做"],["blame others — “yes, but…”","怪别人——“是啊，但是……”"],["bend rules, stir up drama","钻空子、制造戏剧性"]]],
+[["The attention you want most right now…","你现在最想要的关注…"],[["acknowledgement of your competence","能力被肯定"],["respect for your commitment","付出被尊重"],["unconditional warmth","无条件的温暖"],["being left in peace","被安静地放着"],["playful banter","好玩的斗嘴"],["excitement and quick rewards","刺激和快速回报"]]],
+[["Lately you'd like your days to be…","最近你希望日子是…"],[["well structured","有条理"],["purposeful","有意义"],["comfortable and loving","舒适、有爱"],["quiet and private","安静、私人"],["light and playful","轻松好玩"],["action-packed","充满行动"]]]
+];
+const ST=[
+["I've been critical of others' thinking, or uptight about time, money or order.","我对别人的思路很挑剔，或为时间、钱、秩序紧绷。"],
+["I've felt nobody appreciates the work I do.","我觉得没人欣赏我做的事。"],
+["I've been pushing my beliefs, lecturing or suspicious of others.","我在强推观点、说教，或怀疑别人。"],
+["I've felt others let me down and I'm on my own.","我觉得别人让我失望，只能靠自己。"],
+["I've made careless mistakes or put myself down.","我犯了粗心的错，或贬低自己。"],
+["I've felt unloved or rejected.","我觉得不被爱、被拒绝。"],
+["I've withdrawn, gone silent, left things unfinished.","我退缩、不说话，事情没做完。"],
+["I've felt nobody wants me around.","我觉得没人需要我。"],
+["I've blamed others or complained — “yes, but…”.","我怪别人或抱怨——“是啊，但是……”。"],
+["I've felt hurt and that nobody gets me.","我觉得受伤，没人懂我。"],
+["I've bent rules, cut corners or played people off each other.","我钻空子、走捷径，或挑拨别人。"],
+["I've felt abandoned, like I must look after myself.","我觉得被抛弃，只能自己顾自己。"]];
+
+/* ---------- observe items ---------- */
+const OB=[
+["Messages are precise and detailed, full of facts or numbers.","信息精确详细，有很多事实或数字。"],["Asks “what's the plan, the timeline, how does it work?”","常问“计划是什么？时间表？怎么运作？”"],["Organised — schedules, lists, punctual.","有条理——日程、清单、准时。"],["Responds to logic more than to feelings.","对逻辑的反应比对感受强。"],
+["Shares strong opinions — “I think…”, “you should…”.","常表达强烈观点——“我认为”“你应该”。"],["Cares about values, respect, trust and commitment.","看重价值观、尊重、信任和承诺。"],["Notices and points out what isn't right.","会注意并指出不对的地方。"],["Serious and dedicated about duties — work, child, family.","对责任（工作、孩子、家庭）认真投入。"],
+["Uses warm feeling-words and affectionate emojis.","用温暖的感受词和爱心表情。"],["Checks how you are and remembers your comfort.","关心你过得好不好，记得你舒不舒服。"],["Loves cosy settings — food, scents, nice décor.","喜欢温馨环境——美食、香气、漂亮布置。"],["Gets hurt easily by coldness.","容易被冷淡伤到。"],
+["Replies short or slowly; goes quiet for long stretches.","回复简短或很慢，会长时间不出声。"],["Prefers a clear proposal (“Sat 7pm, this place?”) over open questions.","比起开放式问题，更喜欢直接提议（“周六7点，某地？”）。"],["Seems content alone; needs space after socialising.","一个人很自在，社交后需要空间。"],["Dreamy and imaginative, calm on the surface.","爱幻想，表面平静。"],
+["Playful — jokes, teasing, memes, lots of “haha”.","爱玩——开玩笑、逗人、表情包、很多“哈哈”。"],["Strong likes and dislikes — “wow!”, “ugh!”.","喜恶分明——“哇！”“烦！”"],["Gets bored by routine; wants fun.","讨厌一成不变，想要乐趣。"],["Energetic and spontaneous.","精力旺盛，很随性。"],
+["Direct and to the point; talks in actions.","直接、讲重点、讲行动。"],["Charming and persuasive; reads people well.","有魅力、会说服人、会看人。"],["Likes thrills, luxury, risk, quick results.","喜欢刺激、奢华、冒险、快速见效。"],["Tests limits and pushes rules.","爱试探底线、挑战规则。"]];
+const OL=[
+["Lately wants credit for their effort, or wants plans pinned down.","最近想要努力被认可，或想把计划敲定。"],["Lately over-controlling, or irritated about time, money or order.","最近控制欲强，或为时间、钱、秩序烦躁。"],["Lately says nobody appreciates what they do.","最近说没人欣赏自己做的事。"],
+["Lately wants their views and commitment respected.","最近希望观点和付出被尊重。"],["Lately lectures, judges, or is suspicious of your motives.","最近爱说教、评判，或怀疑你的动机。"],["Lately says people let them down; can't trust anyone.","最近说别人让自己失望，谁都不能信。"],
+["Lately wants affection, comfort and reassurance.","最近想要关爱、舒适和安全感。"],["Lately makes careless slips or puts themselves down.","最近粗心犯错或贬低自己。"],["Lately seems to feel unloved or rejected.","最近似乎觉得不被爱、被拒绝。"],
+["Lately wants to be left alone; cancels or disappears.","最近想一个人待着，会取消约会或消失。"],["Lately withdrawn, with things left undone.","最近退缩，事情搁着。"],["Lately seems to feel unwanted.","最近似乎觉得没人需要自己。"],
+["Lately wants fun, play and lively contact.","最近想要乐趣、玩闹、热闹的互动。"],["Lately blames others — “yes, but…”.","最近怪别人——“是啊，但是……”。"],["Lately seems to feel nobody gets them.","最近似乎觉得没人懂自己。"],
+["Lately craves excitement, novelty, quick wins.","最近渴望刺激、新鲜、快速见效。"],["Lately bends rules, manipulates or stirs up drama.","最近钻空子、操控别人、制造戏剧性。"],["Lately acts like they must fend for themselves.","最近表现得像只能自己顾自己。"]];
+
+/* consistency repeats: reworded versions of base items 9, 10, 6 */
+const REP=[
+[9,["If friends described you in two words, they'd pick…","如果朋友用两个词形容你，他们会选…"],[["thorough, reliable","周全、可靠"],["committed, principled","投入、有原则"],["kind, nurturing","善良、会照顾人"],["quiet, dreamy","安静、爱幻想"],["funny, lively","有趣、活泼"],["bold, smooth-talking","大胆、会说话"]]],
+[10,["Choosing where to live, you'd mostly go by…","选住的地方时，你主要看…"],[["the numbers — price, commute, data","数字——价格、通勤、数据"],["what fits your family's values","什么符合家人的价值观"],["where your loved ones feel at home","家人住得舒不舒服"],["a quiet spot where you can be alone","一个能独处的安静地方"],["whether you love the vibe","你喜不喜欢那里的感觉"],["the best deal you can grab right now","眼前能抓到的最好机会"]]],
+[6,["When someone criticises you unfairly you…","被人不公平地批评时，你会…"],[["calmly point out the facts","冷静地摆事实"],["firmly defend your principles","坚定捍卫你的原则"],["feel hurt but try to keep the peace","觉得受伤，但想维持和气"],["say little and pull back","不太说话，退开"],["snap back, then laugh it off","回呛一句，然后一笑而过"],["turn it to your advantage","反过来变成对你有利"]]]];
+const OREP=[[0,["Sends long, detailed explanations.","会发很长、很详细的解释。"]],[12,["Can take hours or days to answer messages.","回信息可能要几个小时甚至几天。"]],[16,["Teases and jokes around a lot.","很爱逗人、开玩笑。"]]];
+const PERM=[[0,1,2,3,4,5],[3,5,1,0,4,2],[4,2,0,5,1,3],[1,3,5,2,0,4],[5,0,4,1,3,2],[2,4,3,5,1,0]];
+const SELF=[
+ ...BASE.map((b,i)=>({id:'b'+i,k:'fc',sec:'base',q:b[0],o:b[1],p:PERM[i%6]})),
+ ...REP.map((r,j)=>({id:'r'+j,k:'fc',sec:'base',rep:true,ro:r[0],q:r[1],o:r[2],p:PERM[(r[0]+2)%6]})),
+ ...[3,0,5,2,4,1].map(t=>({id:'d'+t,k:'lk',sec:'drv',t,q:DRV[t]})),
+ ...PH.map((b,i)=>({id:'p'+i,k:'fc',sec:'phase',q:b[0],o:b[1],p:PERM[(i+3)%6]})),
+ ...[0,5,2,9,4,11,6,1,8,3,10,7].map(j=>({id:'s'+j,k:'st',sec:'stress',t:j>>1,deg:j%2?3:2,q:ST[j]}))];
+const OBS=[
+ ...Array.from({length:24},(_,j)=>(j*7)%24).map(j=>({id:'o'+j,k:'fq',sec:'obase',t:j>>2,q:OB[j]})),
+ ...OREP.map((r,j)=>({id:'x'+j,k:'fq',sec:'obase',t:r[0]>>2,rep:true,ro:r[0],q:r[1]})),
+ ...Array.from({length:18},(_,j)=>(j*5)%18).map(j=>({id:'l'+j,k:'fq',sec:'olate',t:Math.floor(j/3),part:j%3,q:OL[j]}))];
+
+/* ---------- UI text ---------- */
+const UI={
+brand:["PCM Personality Check","PCM 性格测评"],home:["Home","首页"],guide:["Type guide","六型指南"],
+h1:["Find the base and phase — yours, or someone you know","找出基础型与阶段型——你的，或你认识的人的"],
+intro:["In the Process Communication Model, everyone has all six types stacked like floors of a building. Your base (ground floor) shapes how you see the world and talk. Your phase is what drives you now, and what you do when that need goes unmet.","在过程沟通模型（PCM）里，每个人都有六种类型，像楼层一样叠起来。基础型（一楼）决定你怎么看世界、怎么说话；阶段型是你现在的动力来源，以及需求没被满足时的表现。"],
+mSelf:["Test myself","测我自己"],mSelfD:["43 questions, about 10 minutes. Forced choices make it hard to game.","43题，约10分钟。强制选择，较难“做好看”。"],
+mObs:["Read someone else","观察别人"],mObsD:["45 behaviours you've actually seen, about 8 minutes.","45个你真实观察到的行为，约8分钟。"],
+mGuide:["Six-type guide","六型指南"],mGuideD:["Personality, strengths, weaknesses and how to talk to each type, with Chinese lines.","每型的性格、优点、缺点和沟通方法，附中文例句。"],
+start:["Start","开始"],resume:["Continue","继续"],seeRes:["See result","看结果"],
+nameP:["Their name (optional)","对方名字（可选）"],
+sec:{base:["Part 1 · Base — how you've always been","第一部分·基础型——你一直以来的样子"],drv:["Part 2 · Drivers — lifelong habits","第二部分·驱动力——长期习惯"],phase:["Part 3 · Phase — the last 3–6 months","第三部分·阶段型——最近3–6个月"],stress:["Part 4 · Stress — the last 3–6 months","第四部分·压力——最近3–6个月"],obase:["Part 1 · Base clues — how they usually are","第一部分·基础线索——对方平时的样子"],olate:["Part 2 · Lately — the last 3–6 months","第二部分·最近——3–6个月"]},
+most:["Tap the one MOST like you","选出最像你的"],least:["Now tap the one LEAST like you","再选出最不像你的"],mostT:["Most","最像"],leastT:["Least","最不像"],
+lk:[["1","2","3","4","5"],["1","2","3","4","5"]],lkE:[["Not me","Very me"],["不像我","很像我"]],
+stA:[["Never","Rarely","Sometimes","Often"],["从不","很少","有时","经常"]],
+fqA:[["Never","Sometimes","Often"],["从不","有时","经常"]],
+obsQ:["How often have you seen this in them?","你多常在对方身上看到这一点？"],
+back:["Back","上一题"],restart:["Start over","重新开始"],answered:["answered","已答"],condo:["Condominium","性格大楼"],
+baseL:["Base · lifelong","基础型·一辈子"],phaseL:["Phase · what drives now","阶段型·现在的动力"],
+conf:["Confidence","可信度"],cv:[["Low","Medium","High"],["低","中","高"]],
+stage:["Stress level in phase","阶段型压力程度"],
+stages:[["Low — needs mostly met","低——需求基本被满足"],["1st degree (driver) — mild, everyday stress","一级（驱动力）——轻度日常压力"],["2nd degree (mask) — need unmet for a while","二级（面具）——需求长期没被满足"],["3rd degree (despair) — needs gentle attention","三级（绝望）——需要温柔关注"]],
+talk:["How to talk to a","怎么和这类人沟通："],fill:["Filling the phase need","满足阶段型需求"],
+per:["Perception","感知方式"],ch:["Best channel","最佳沟通渠道"],need:["Psychological need","心理需求"],dr:["Early warning (driver)","早期警号（驱动力）"],st:["Under real stress","真正有压力时"],
+str:["Strengths","优点"],wk:["Weaknesses","缺点"],do:["Do","要做"],dont:["Avoid","避免"],
+lowC:["Your top two are close. Retake in a week, or have someone who knows you well do the “Read someone else” version on you.","前两名很接近。一周后重测，或请很了解你的人用“观察别人”模式测你。"],
+same:["Base and phase are the same: you're still in your base phase. Most people are.","基础型和阶段型相同：你仍处在基础阶段，大多数人都是如此。"],
+diff:["Speak to the base, feed the phase: use the base's language and channel, but meet the phase's need. When that need goes unmet, the phase's stress pattern shows up.","对基础型说话，喂养阶段型：用基础型的语言和渠道，但满足阶段型的需求。需求得不到满足，就会出现阶段型的压力表现。"],
+copy:["Copy result","复制结果"],copied:["Copied","已复制"],retake:["Retake","重测"],readGuide:["Read the full six-type guide","看完整六型指南"],
+note:["An informal self-check built on the public ideas of Taibi Kahler's Process Communication Model. It is not the official PCM Personality Pattern Inventory, which is licensed through Kahler Communications. Use it as a conversation starter, not a label.","本测评基于 Taibi Kahler 过程沟通模型（PCM）的公开概念，属非正式自测，并非 Kahler Communications 授权的正式 PCM 性格模式问卷。请把它当作沟通的起点，而不是标签。"],
+gIntro:["Each type: how they see the world, what they're good at, where they trip up, and how to reach them. Example lines in English and Chinese with pinyin.","每一型：怎么看世界、擅长什么、容易在哪里出问题，以及怎么打动他们。附中英文例句和拼音。"],
+pyL:["Pinyin","拼音"],exL:["Try saying","可以这样说"],pxL:["To meet the need","满足需求时"],stL:["Stress path","压力路径"],
+forName:["Result for","结果："],
+compat:["Compare","双人配对"],compatT:["Two-person compatibility","双人配对"],
+cIntro:["Pick each person's base and phase, or fill them from a saved result. You'll get where communication clicks, where it clashes, and lines to use.","选好两人的基础型和阶段型，或从已存结果填入。你会看到哪里合拍、哪里会卡，以及可以用的句子。"],
+p1:["Person 1","第一个人"],p2:["Person 2","第二个人"],nameL:["Name","名字"],baseS:["Base","基础型"],phaseS:["Phase","阶段型"],fillFrom:["Fill from a saved result","从已存结果填入"],choose:["Choose…","请选择…"],
+cChan:["How {a} should talk to {b}","{a} 该怎么和 {b} 说话"],cNeed:["What {b} needs from {a} right now","{b} 现在需要 {a} 给什么"],
+cLead:["Making decisions with {b}","和 {b} 一起做决定"],cSet:["Best setting together","一起相处的最佳场合"],cWatch:["When {b} is stressed","当 {b} 有压力时"],
+sameCh:["Same channel — you naturally speak each other's language.","同一种沟通渠道——你们天生说同一种“语言”。"],
+setQ:["Quiet, one-to-one settings suit you both — a calm dinner, a walk, a drive.","安静、一对一的场合适合你们俩——安静的晚餐、散步、兜风。"],
+setG:["Social, lively settings suit you both — friends, events, busy places.","热闹的社交场合适合你们俩——朋友聚会、活动、热闹的地方。"],
+setM:["Meet in the middle: one-to-one in a lively place, like a buzzy café, and let the quieter one have time alone afterwards.","折中：在热闹的地方一对一，比如人气咖啡馆；之后让较安静的一方有独处时间。"],
+watchT:["You'll first see: {dr}. If it goes on: {st}. Don't react to the mask — meet the need instead.","你会先看到：{dr}。如果持续：{st}。别对“面具”做反应——去满足对方的需求。"],
+ms:["Interaction style they need","他们需要的互动方式"],env:["Preferred setting","偏好的场合"],
+rec:["Helping them back from stress","帮他们走出压力"],recSelf:["Getting yourself back","帮自己回到状态"],d1L:["At the 1st degree","一级时"],d2L:["At the 2nd degree","二级时"],d3L:["At the 3rd degree","三级时"],recLine:["Try saying","可以这样说"],
+cons:["Answer consistency","答题一致性"],consV:[["Low — some answers contradicted each other, so treat this result loosely","低——部分答案前后矛盾，结果仅供参考"],["Fair","一般"],["Good","良好"]],
+hist:["History","历史记录"],histT:["Saved results","已存结果"],histNone:["No saved results yet. Each finished test is saved here automatically, on this device only.","还没有记录。每次完成测评会自动保存在这里，仅限本设备。"],
+del:["Delete","删除"],chg:["Since last time","与上次相比"],noChg:["no change","没有变化"],me:["Me","我"],you:["you","你"],someone:["Someone","某人"],
+histNote:["Saved only in this browser. Clearing browser data removes it.","只保存在这个浏览器里，清除浏览器数据会一并删除。"],
+pyFail:["Pinyin could not load. Check your connection.","拼音加载失败，请检查网络。"]
+};
+const L=()=>S.lang=='zh'?1:0;
+const t=x=>Array.isArray(x)?x[L()]:x;
+const N=i=>TY[i].n[L()];
+
+/* ---------- state ---------- */
+let S={lang:'en',view:'home',mode:'self',name:'',py:false,hist:[],i:{self:0,obs:0},ans:{self:{},obs:{}}};
+try{const s=JSON.parse(localStorage.getItem('pcm2')||'null');if(s&&s.ans)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('pcm2',JSON.stringify(S))}catch(e){}};
+const items=()=>S.mode=='self'?SELF:OBS;
+const A=()=>S.ans[S.mode];
+
+/* ---------- scoring ---------- */
+function score(mode){
+ const a=S.ans[mode],b=[0,0,0,0,0,0],p=[0,0,0,0,0,0];
+ if(mode=='self'){
+  const fc=sec=>{const s=[0,0,0,0,0,0];let n=0;SELF.filter(q=>q.sec==sec&&!q.rep).forEach(q=>{const x=a[q.id];if(x&&x.m!=null&&x.l!=null){s[x.m]+=2;s[x.l]-=2;n++}});return s.map(v=>n?(v+2*n)/(4*n)*100:0)};
+  const fb=fc('base'),fp=fc('phase');
+  for(let k=0;k<6;k++){
+   const d=a['d'+k];b[k]=d?fb[k]*.85+(d-1)/4*100*.15:fb[k];
+   const s2=a['s'+k*2],s3=a['s'+(k*2+1)];
+   p[k]=(s2!=null||s3!=null)?fp[k]*.6+((s2||0)+(s3||0))/6*100*.4:fp[k];
+  }
+ }else{
+  OBS.forEach(q=>{const v=a[q.id];if(v==null||q.rep)return;if(q.sec=='obase')b[q.t]+=v/8*100;else p[q.t]+=(q.part==0?2*v:v)/8*100});
+ }
+ const rank=[0,1,2,3,4,5].sort((x,y)=>b[y]-b[x]||p[y]-p[x]);
+ const prank=[0,1,2,3,4,5].sort((x,y)=>p[y]-p[x]||b[y]-b[x]);
+ const base=rank[0],phase=prank[0];
+ const cf=g=>g>=12?2:g>=6?1:0;
+ let stage=0;
+ if(mode=='self'){const e=a['p4'],s2=a['s'+phase*2]||0,s3=a['s'+(phase*2+1)]||0;stage=s3>=2?3:s2>=2?2:(e&&e.m==phase)?1:0}
+ else{const g=pt=>{const q=OBS.find(q=>q.sec=='olate'&&q.t==phase&&q.part==pt);return a[q.id]||0};stage=g(2)>=1?3:g(1)>=1?2:g(0)>=1?1:0}
+ let cons=2;
+ if(mode=='self'){let m=0;REP.forEach((r,j)=>{const x=a['b'+r[0]],y=a['r'+j];if(x&&y){if(x.m==y.m)m++;if(x.l==y.l)m++}});cons=m>=4?2:m>=2?1:0}
+ else{let bad=0;OREP.forEach((r,j)=>{const x=a['o'+r[0]],y=a['x'+j];if(x!=null&&y!=null&&Math.abs(x-y)>=2)bad++});cons=bad==0?2:bad==1?1:0}
+ return{b,p,rank,base,phase,bc:cf(b[rank[0]]-b[rank[1]]),pc:cf(p[prank[0]]-p[prank[1]]),stage,cons};
+}
+const done=(mode,q)=>{const x=S.ans[mode][q.id];return q.k=='fc'?!!(x&&x.m!=null&&x.l!=null):x!=null};
+const count=mode=>(mode=='self'?SELF:OBS).filter(q=>done(mode,q)).length;
+
+function condo(){
+ const r=score(S.mode),n=count(S.mode),tot=items().length;
+ $('cTitle').textContent=t(UI.condo);
+ $('floors').innerHTML=[...r.rank].reverse().map(k=>`<div class="fl"><b>${N(k)}</b><div class="bar"><i style="width:${r.b[k].toFixed(0)}%;background:${COL[k]}"></i></div><span>${r.b[k].toFixed(0)}</span></div>`).join('');
+ $('pt').textContent=`${n} / ${tot} ${t(UI.answered)}`;
+ $('pb').style.width=n/tot*100+'%';
+}
+
+/* ---------- views ---------- */
+function vHome(){
+ const sN=count('self'),oN=count('obs');
+ return `<div class="hero"><h1>${t(UI.h1)}</h1><p class="mute">${t(UI.intro)}</p></div>
+ <div class="modes">
+  <button class="mode" data-mode="self"><h3>${t(UI.mSelf)}</h3><span class="mute">${t(UI.mSelfD)}</span><span class="k">${sN==SELF.length?t(UI.seeRes):sN?t(UI.resume)+` · ${sN}/${SELF.length}`:t(UI.start)} →</span></button>
+  <div class="mode"><h3>${t(UI.mObs)}</h3><span class="mute">${t(UI.mObsD)}</span><input type="text" id="nm" placeholder="${t(UI.nameP)}" value="${esc(S.name)}" aria-label="${t(UI.nameP)}"><button class="go" data-mode="obs" style="margin-top:6px">${oN==OBS.length?t(UI.seeRes):oN?t(UI.resume)+` · ${oN}/${OBS.length}`:t(UI.start)} →</button></div>
+  <button class="mode" data-go="guide"><h3>${t(UI.mGuide)}</h3><span class="mute">${t(UI.mGuideD)}</span><span class="k">→</span></button>
+ </div>
+ <div class="jump">${TY.map((y,i)=>`<a href="#t${i}" data-gt="${i}" style="background:${COL[i]}">${y.n[0]} · ${y.n[1]}</a>`).join('')}</div>`;
+}
+
+function vQuiz(){
+ const Q=items(),i=Math.min(S.i[S.mode],Q.length-1),q=Q[i],a=A()[q.id];
+ let body='';
+ if(q.k=='fc'){
+  const step=a&&a.m!=null&&a.l==null?'l':'m';
+  body=`<div class="step">${t(step=='m'?UI.most:UI.least)}</div><div class="opts">${q.p.map((k,j)=>{const isM=a&&a.m==k,isL=a&&a.l==k;return`<button class="opt${isM?' m':''}${isL?' l':''}" data-o="${k}"><span class="L">${'ABCDEF'[j]}</span><span>${t(q.o[k])}</span>${isM?`<em>${t(UI.mostT)}</em>`:isL?`<em>${t(UI.leastT)}</em>`:''}</button>`}).join('')}</div>`;
+ }else{
+  const lab=q.k=='lk'?UI.lk[L()]:q.k=='st'?UI.stA[L()]:UI.fqA[L()];
+  const vals=q.k=='lk'?[1,2,3,4,5]:lab.map((_,j)=>j);
+  body=(q.k=='fq'?`<p class="mute" style="margin-top:0">${t(UI.obsQ)}</p>`:'')+`<div class="sc" style="--n:${vals.length}">${vals.map((v,j)=>`<button data-v="${v}" aria-pressed="${a===v}">${lab[j]}</button>`).join('')}</div>`+(q.k=='lk'?`<div class="ends"><span>${UI.lkE[L()][0]}</span><span>${UI.lkE[L()][1]}</span></div>`:'');
+ }
+ const who=S.mode=='obs'&&S.name?` · ${esc(S.name)}`:'';
+ return `<div class="card"><div class="sec">${t(UI.sec[q.sec])}${who} · ${i+1}/${Q.length}</div><h2 class="qh">${t(q.q)}</h2>${body}
+ <div class="row"><button class="ghost" id="bk" ${i==0&&!(a&&a.m!=null&&a.l==null)?'disabled':''}>← ${t(UI.back)}</button><button class="ghost" id="rs">${t(UI.restart)}</button></div></div>`;
+}
+
+const exHTML=(e,lab)=>`<div class="ex"><div class="h4">${lab}</div>${L()?`<div class="zh">${e.zh}</div><div class="py">${e.py}</div><div>${e.en}</div>`:`<div>${e.en}</div><div class="zh">${e.zh}</div><div class="py">${e.py}</div>`}</div>`;
+function recHTML(k,cur){const R=REC[k],row=(lv,lab,txt)=>`<dt>${cur==lv?'<span class="badge" style="background:var(--hot);color:#fff">●</span> ':''}${t(lab)}</dt><dd>${t(txt)}</dd>`;
+ return `<dl>${row(1,UI.d1L,R.d1)}${row(2,UI.d2L,R.d2)}${row(3,UI.d3L,D3)}</dl>${exHTML(R.ln,t(UI.recLine))}`}
+const lst=a=>`<ul>${a[L()].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+
+function vResult(){
+ const r=score(S.mode),B=TY[r.base],P=TY[r.phase],same=r.base==r.phase;
+ const who=S.mode=='obs'&&S.name?`<div class="sec">${t(UI.forName)} ${esc(S.name)}</div>`:'';
+ const head=L()?`基础型：${N(r.base)} · 阶段型：${N(r.phase)}`:`${N(r.base)} base · ${N(r.phase)} phase`;
+ const txt=(L()?`PCM 结果${S.mode=='obs'&&S.name?'（'+S.name+'）':''}：基础型 ${N(r.base)}，阶段型 ${N(r.phase)}，压力：${t(UI.stages[r.stage])}。大楼（由下至上）：`:`PCM result${S.mode=='obs'&&S.name?' for '+S.name:''}: base ${N(r.base)}, phase ${N(r.phase)}, stress: ${t(UI.stages[r.stage])}. Condominium (ground up): `)+r.rank.map(k=>`${N(k)} ${r.b[k].toFixed(0)}`).join(' > ');
+ S._copy=txt;
+ return `<div class="card res">${who}<h2>${head}</h2>
+ <div class="pair">
+  <div class="box" style="background:${COL[r.base]}"><small>${t(UI.baseL)}</small><h3>${N(r.base)} <span style="font-size:16px;font-weight:500">${L()?B.n[0]:B.n[1]+' '+B.py}</span></h3><p>${t(B.ess)}</p><span class="conf">${t(UI.conf)}: ${UI.cv[L()][r.bc]}</span></div>
+  <div class="box" style="background:${COL[r.phase]}"><small>${t(UI.phaseL)}</small><h3>${N(r.phase)} <span style="font-size:16px;font-weight:500">${L()?P.n[0]:P.n[1]+' '+P.py}</span></h3><p>${t(UI.need)}: ${t(P.need)}</p><span class="conf">${t(UI.conf)}: ${UI.cv[L()][r.pc]}</span></div>
+ </div>
+ ${r.bc==0?`<p class="mute">${t(UI.lowC)}</p>`:''}
+ <p>${t(same?UI.same:UI.diff)}</p>
+ <dl><dt>${t(UI.stage)}</dt><dd><b>${t(UI.stages[r.stage])}</b></dd><dt>${t(UI.cons)}</dt><dd>${UI.consV[r.cons][L()]}</dd></dl>
+ <h3 style="font-size:22px;margin-top:20px">${t(UI.talk)} ${N(r.base)}</h3>
+ <dl><dt>${t(UI.per)}</dt><dd>${t(B.per)}</dd><dt>${t(UI.ch)}</dt><dd>${t(B.ch)}</dd><dt>${t(UI.ms)}</dt><dd>${t(MS[r.base])}</dd><dt>${t(UI.env)}</dt><dd>${t(ENV[r.base])}</dd></dl>
+ <div class="two"><div><div class="h4">${t(UI.str)}</div><p style="margin:.2em 0">${t(B.str)}</p></div><div><div class="h4">${t(UI.wk)}</div><p style="margin:.2em 0">${t(B.wk)}</p></div>
+ <div><div class="h4">${t(UI.do)}</div>${lst(B.do)}</div><div><div class="h4">${t(UI.dont)}</div>${lst(B.dont)}</div></div>
+ ${exHTML(B.ex,t(UI.exL))}
+ <h3 style="font-size:22px;margin-top:20px">${t(UI.fill)}: ${N(r.phase)}</h3>
+ <dl><dt>${t(UI.need)}</dt><dd>${t(P.need)}</dd><dt>${t(UI.dr)}</dt><dd>${t(P.dr)}</dd><dt>${t(UI.st)}</dt><dd>${t(P.st)}</dd></dl>
+ ${exHTML(P.px,t(UI.pxL))}
+ <h3 style="font-size:22px;margin-top:20px">${t(S.mode=='self'?UI.recSelf:UI.rec)}</h3>
+ ${recHTML(r.phase,r.stage)}
+ <div class="row"><button class="go" id="cp">${t(UI.copy)}</button><button class="ghost" id="rt">${t(UI.retake)}</button><button class="ghost" data-go="guide">${t(UI.readGuide)} →</button><span id="cm" class="mute"></span></div>
+ <p class="note">${t(UI.note)}</p></div>`;
+}
+
+function vGuide(){
+ return `<div class="hero"><h1>${t(UI.mGuide)}</h1><p class="mute">${t(UI.gIntro)}</p></div>
+ <div class="jump">${TY.map((y,i)=>`<a href="#t${i}" style="background:${COL[i]}">${y.n[0]} · ${y.n[1]}</a>`).join('')}</div>
+ ${TY.map((y,i)=>`<section class="card tcard" id="t${i}" style="border-top-color:${COL[i]}">
+  <h2>${N(i)}</h2><div class="sub">${L()?y.n[0]:y.n[1]} · ${y.py}</div>
+  <p style="margin-top:0"><b>${t(y.ess)}</b></p>
+  <dl><dt>${t(UI.per)}</dt><dd>${t(y.per)}</dd><dt>${t(UI.ch)}</dt><dd>${t(y.ch)}</dd><dt>${t(UI.need)}</dt><dd>${t(y.need)}</dd><dt>${t(UI.ms)}</dt><dd>${t(MS[i])}</dd><dt>${t(UI.env)}</dt><dd>${t(ENV[i])}</dd><dt>${t(UI.dr)}</dt><dd>${t(y.dr)}</dd><dt>${t(UI.stL)}</dt><dd>${t(y.st)}</dd></dl>
+  <div class="two"><div><div class="h4">${t(UI.str)}</div><p style="margin:.2em 0">${t(y.str)}</p></div><div><div class="h4">${t(UI.wk)}</div><p style="margin:.2em 0">${t(y.wk)}</p></div>
+  <div><div class="h4">${t(UI.do)}</div>${lst(y.do)}</div><div><div class="h4">${t(UI.dont)}</div>${lst(y.dont)}</div></div>
+  ${exHTML(y.ex,t(UI.exL))}${exHTML(y.px,t(UI.pxL))}
+  <div class="h4" style="margin-top:14px">${t(UI.rec)}</div>${recHTML(i,0)}
+ </section>`).join('')}
+ <p class="note">${t(UI.note)}</p>`;
+}
+
+/* ---------- history ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function saveHist(){
+ const r=score(S.mode);
+ S.hist.push({id:Date.now(),d:today(),mode:S.mode,name:S.mode=='obs'?S.name:'',base:r.base,phase:r.phase,stage:r.stage,cons:r.cons,b:r.b.map(v=>Math.round(v))});
+ if(S.hist.length>60)S.hist.shift();
+}
+const whoOf=h=>h.mode=='self'?t(UI.me):(h.name?esc(h.name):t(UI.someone));
+function vHist(){
+ const H=[...S.hist].reverse();
+ if(!H.length)return `<div class="hero"><h1>${t(UI.histT)}</h1><p class="mute">${t(UI.histNone)}</p></div>`;
+ return `<div class="hero"><h1>${t(UI.histT)}</h1><p class="mute">${t(UI.histNote)}</p></div><div class="card">${H.map(h=>{
+  const prev=S.hist.filter(x=>x.id<h.id&&x.mode==h.mode&&(h.mode=='self'||x.name.toLowerCase()==h.name.toLowerCase())).pop();
+  let ch='';
+  if(prev){const c=[];if(prev.base!=h.base)c.push(`${t(UI.baseS)} ${N(prev.base)} → ${N(h.base)}`);if(prev.phase!=h.phase)c.push(`${t(UI.phaseS)} ${N(prev.phase)} → ${N(h.phase)}`);if(prev.stage!=h.stage)c.push(`${t(UI.stage)} ${prev.stage} → ${h.stage}`);ch=`<div class="mute" style="font-size:14px">${t(UI.chg)} (${prev.d}): ${c.length?c.join(' · '):t(UI.noChg)}</div>`}
+  return `<div class="hl"><div><b>${whoOf(h)}</b> <span class="mute">${h.d}</span><div><span class="dot" style="background:${COL[h.base]}"></span>${t(UI.baseS)}: ${N(h.base)} · <span class="dot" style="background:${COL[h.phase]}"></span>${t(UI.phaseS)}: ${N(h.phase)} · ${t(UI.stages[h.stage]).split(/[—（(]/)[0].trim()}</div>${ch}</div><button class="ghost" data-del="${h.id}">${t(UI.del)}</button></div>`}).join('')}</div>`;
+}
+
+/* ---------- compatibility ---------- */
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+function initC(){
+ if(S.c)return;
+ const last=m=>[...S.hist].reverse().find(h=>h.mode==m);
+ const a=last('self'),b=last('obs');
+ S.c={a:{n:a?'@me':'',b:a?a.base:0,p:a?a.phase:0},b:{n:b?b.name:'',b:b?b.base:3,p:b?b.phase:1}};
+}
+function vCompat(){
+ initC();
+ const sel=(key,val)=>`<select data-c="${key}">${TY.map((y,i)=>`<option value="${i}" ${i==val?'selected':''}>${N(i)}</option>`).join('')}</select>`;
+ const fill=w=>S.hist.length?`<label>${t(UI.fillFrom)}</label><select data-fill="${w}"><option value="">${t(UI.choose)}</option>${[...S.hist].reverse().map(h=>`<option value="${h.id}">${whoOf(h)} · ${h.d} · ${N(h.base)}/${N(h.phase)}</option>`).join('')}</select>`:'';
+ const pc=(w,lab)=>{const c=S.c[w];return `<div class="card"><div class="h4">${t(lab)}</div><label>${t(UI.nameL)}</label><input type="text" data-cn="${w}" value="${esc(c.n=='@me'?t(UI.you):c.n)}" maxlength="40"><label>${t(UI.baseS)}</label>${sel(w+'.b',c.b)}<label>${t(UI.phaseS)}</label>${sel(w+'.p',c.p)}${fill(w)}</div>`};
+ return `<div class="hero"><h1>${t(UI.compatT)}</h1><p class="mute">${t(UI.cIntro)}</p></div>
+ <div class="cg">${pc('a',UI.p1)}${pc('b',UI.p2)}</div><div id="cOut">${cOut()}</div>`;
+}
+function dirHTML(A,B,na,nb){
+ const o={a:esc(na),b:esc(nb)},ca=CHN[A.b],cb=CHN[B.b],TB=TY[B.b],TP=TY[B.p];
+ const chTxt=ca==cb?t(UI.sameCh):t(CHT[''+ca+cb]);
+ return `<div class="card blk" style="border-top:8px solid ${COL[B.b]}">
+ <h3>${fmt(t(UI.cChan),o)}</h3>
+ <p><span class="badge">${t(TY[A.b].ch).split(/[—（]/)[0].trim()}</span> → <span class="badge">${t(TB.ch).split(/[—（]/)[0].trim()}</span></p>
+ <p>${chTxt}</p>
+ <div class="two"><div><div class="h4">${t(UI.do)}</div>${lst(TB.do)}</div><div><div class="h4">${t(UI.dont)}</div>${lst(TB.dont)}</div></div>
+ ${exHTML(TB.ex,t(UI.exL))}
+ <h3 style="margin-top:16px">${fmt(t(UI.cNeed),o)}</h3><p>${t(TP.need)}</p>${exHTML(TP.px,t(UI.pxL))}
+ <h3 style="margin-top:16px">${fmt(t(UI.cLead),o)}</h3><p>${t(MS[B.b])}</p>
+ <h3 style="margin-top:16px">${fmt(t(UI.cWatch),o)}</h3><p>${fmt(t(UI.watchT),{dr:t(TP.dr),st:t(TP.st)})}</p>
+ <dl>${(()=>{const R=REC[B.p];return `<dt>${t(UI.d1L)}</dt><dd>${t(R.d1)}</dd><dt>${t(UI.d2L)}</dt><dd>${t(R.d2)}</dd>`})()}</dl>${exHTML(REC[B.p].ln,t(UI.recLine))}
+ </div>`;
+}
+function cOut(){
+ const nm=x=>x=='@me'?t(UI.you):x;const A=S.c.a,B=S.c.b,na=nm(A.n)||t(UI.p1),nb=nm(B.n)||t(UI.p2);
+ const qa=QUIET[A.b],qb=QUIET[B.b];
+ return `<div class="card blk"><h3>${t(UI.cSet)}</h3><p>${t(qa&&qb?UI.setQ:!qa&&!qb?UI.setG:UI.setM)}</p>
+ <p class="mute" style="font-size:14px">${esc(na)}: ${t(ENV[A.b])} · ${esc(nb)}: ${t(ENV[B.b])}</p></div>
+ ${dirHTML(A,B,na,nb)}${dirHTML(B,A,nb,na)}<p class="note">${t(UI.note)}</p>`;
+}
+
+/* ---------- pinyin (loaded on demand) ---------- */
+let pyLoading=false,pyTried=false;
+function applyPy(){
+ const m=$('main');m.classList.toggle('rubyon',S.py&&S.lang=='zh');
+ if(!(S.py&&S.lang=='zh'))return;
+ const P=window.pinyinPro||window.pinyin_pro;
+ if(!P||!P.html){if(pyTried){S.py=false;$('pyB').setAttribute('aria-pressed',false);m.classList.remove('rubyon');const n=document.createElement('p');n.className='note';n.textContent=t(UI.pyFail);m.prepend(n);save();return}
+ if(!pyLoading){pyLoading=true;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js';sc.onload=()=>{pyLoading=false;pyTried=true;applyPy()};sc.onerror=()=>{pyLoading=false;S.py=false;render();const n=document.createElement('p');n.className='note';n.textContent=t(UI.pyFail);$('main').prepend(n)};document.head.appendChild(sc)}return}
+ const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[一-鿿]/.test(n.nodeValue)&&!n.parentElement.closest('ruby,.py,select,option,input,rt')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const list=[];while(w.nextNode())list.push(w.currentNode);
+ list.forEach(n=>{const sp=document.createElement('span');sp.innerHTML=P.html(esc(n.nodeValue));n.replaceWith(sp)});
+}
+
+function render(){
+ document.documentElement.lang=L()?'zh-Hans':'en';
+ document.title=t(UI.brand);$('brand').textContent=t(UI.brand);
+ $('nHome').textContent=t(UI.home);$('nGuide').textContent=t(UI.guide);$('nCompat').textContent=t(UI.compat);$('nHist').textContent=t(UI.hist);
+ $('pyB').hidden=S.lang!='zh';$('pyB').setAttribute('aria-pressed',!!S.py);
+ $('lEn').setAttribute('aria-pressed',S.lang=='en');$('lZh').setAttribute('aria-pressed',S.lang=='zh');
+ const v=S.view;
+ $('wrap').className='wrap'+(v=='quiz'||v=='result'?'':' one');
+ $('main').innerHTML=v=='quiz'?vQuiz():v=='result'?vResult():v=='guide'?vGuide():v=='compat'?vCompat():v=='hist'?vHist():vHome();
+ if(v=='quiz'||v=='result')condo();
+ applyPy();
+ save();
+}
+
+function advance(){
+ const Q=items();
+ if(count(S.mode)==Q.length&&S.i[S.mode]>=Q.length-1){saveHist();S.view='result';render();window.scrollTo({top:0});return}
+ let n=S.i[S.mode]+1;
+ if(n>=Q.length)n=Q.findIndex(q=>!done(S.mode,q));
+ S.i[S.mode]=Math.max(0,n);render();
+}
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;render();window.scrollTo({top:0});return}
+ const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;render();return}
+ if(e.target.closest('#pyB')){S.py=!S.py;render();return}
+ const dl=e.target.closest('[data-del]');if(dl){S.hist=S.hist.filter(h=>h.id!=+dl.dataset.del);render();return}
+ const gt=e.target.closest('[data-gt]');if(gt){e.preventDefault();S.view='guide';render();const el=$('t'+gt.dataset.gt);if(el)el.scrollIntoView();return}
+ const md=e.target.closest('[data-mode]');
+ if(md){S.mode=md.dataset.mode;if(S.mode=='obs'){const nm=$('nm');S.name=nm?nm.value.trim().slice(0,40):''}
+  const Q=items();if(count(S.mode)==Q.length)S.view='result';else{S.view='quiz';const f=Q.findIndex(q=>!done(S.mode,q));S.i[S.mode]=f<0?0:f}
+  render();window.scrollTo({top:0});return}
+ if(S.view=='quiz'){
+  const Q=items(),q=Q[S.i[S.mode]],a=A();
+  const o=e.target.closest('[data-o]');
+  if(o){const k=+o.dataset.o,x=a[q.id];
+   if(x&&x.m!=null&&x.l==null){if(k!=x.m){x.l=k;advance()}return}
+   a[q.id]={m:k};render();return}
+  const vb=e.target.closest('[data-v]');if(vb){a[q.id]=+vb.dataset.v;advance();return}
+  if(e.target.id=='bk'){const x=a[q.id];if(q.k=='fc'&&x&&x.m!=null&&x.l==null)delete a[q.id];else S.i[S.mode]=Math.max(0,S.i[S.mode]-1);render();return}
+  if(e.target.id=='rs'){S.ans[S.mode]={};S.i[S.mode]=0;render();return}
+ }
+ if(S.view=='result'){
+  if(e.target.id=='rt'){S.ans[S.mode]={};S.i[S.mode]=0;S.view='quiz';render();window.scrollTo({top:0});return}
+  if(e.target.id=='cp'){navigator.clipboard.writeText(S._copy).then(()=>{$('cm').textContent=t(UI.copied)}).catch(()=>{$('cm').textContent=S._copy})}
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id=='nm'){S.name=e.target.value.trim().slice(0,40);save()}
+ const cn=e.target.dataset&&e.target.dataset.cn;if(cn){S.c[cn].n=e.target.value.slice(0,40);$('cOut').innerHTML=cOut();applyPy();save()}});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};
+ if(d.c){const[w,f]=d.c.split('.');S.c[w][f]=+e.target.value;$('cOut').innerHTML=cOut();applyPy();save()}
+ if(d.fill){const h=S.hist.find(x=>x.id==+e.target.value);if(h){S.c[d.fill]={n:h.mode=='self'?'@me':h.name,b:h.base,p:h.phase};render()}}});
+document.addEventListener('keydown',e=>{if(S.view!='quiz'||e.target.tagName=='INPUT')return;const n=parseInt(e.key,10);if(n>=1&&n<=6){const b=document.querySelectorAll('#main [data-o],#main [data-v]')[n-1];if(b)b.click()}});
+if(S.view=='quiz'||S.view=='result'){if(!['self','obs'].includes(S.mode))S.view='home'}
+if(!Array.isArray(S.hist))S.hist=[];
+render();
+}
+</script>
+</body>
+</html>
