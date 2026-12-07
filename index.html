@@ -39,7 +39,7 @@ header b{font-family:"Space Grotesk";font-size:18px}
   <div class="nav">
    <button class="pill" data-go="home" id="nHome">Home</button>
    <button class="pill" data-go="guide" id="nGuide">Type guide</button>
-   <button class="pill" data-go="compat" id="nCompat">Compare</button>
+   <button class="pill" data-go="compat" id="nCompat" hidden>Compare</button>
    <button class="pill" data-go="hist" id="nHist">History</button>
    <button class="pill" data-lang="en" id="lEn">EN</button>
    <button class="pill" data-lang="zh" id="lZh">中文</button>
@@ -609,7 +609,7 @@ function advance(){
 
 let busy=false;
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;render();window.scrollTo({top:0});return}
+ const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go=='compat'&&!COMPAT_ON?'home':g.dataset.go;render();window.scrollTo({top:0});return}
  const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;render();return}
  if(e.target.closest('#pyB')){S.py=!S.py;render();return}
  const dl=e.target.closest('[data-del]');if(dl){S.hist=S.hist.filter(h=>h.id!=+dl.dataset.del);render();return}
@@ -642,6 +642,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset||{};
 document.addEventListener('keydown',e=>{if(S.view!='quiz'||e.target.tagName=='INPUT')return;const n=parseInt(e.key,10);if(n>=1&&n<=6){const b=document.querySelectorAll('#main [data-o],#main [data-v]')[n-1];if(b)b.click()}});
 if(S.view=='quiz'||S.view=='result'){if(!['self','obs'].includes(S.mode))S.view='home'}
 if(!Array.isArray(S.hist))S.hist=[];
+const COMPAT_ON=false;if(!COMPAT_ON&&S.view=='compat')S.view='home';
 render();
 }
 </script>

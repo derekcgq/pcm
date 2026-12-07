@@ -9,7 +9,7 @@ Open `index.html` in a browser, or use the GitHub Pages link once Pages is enabl
 - **Test myself**: 43 questions. Forced "most / least like me" choices for the base and phase, plus drivers and stress items.
 - **Read someone else**: 45 behaviours you have actually observed, rated never / sometimes / often.
 - **Results**: base and phase with confidence levels, stress level (1st to 3rd degree), answer-consistency check, the full six-floor "condominium", strengths and weaknesses, interaction style, preferred setting, and how to help someone back from stress.
-- **Compare**: two-person compatibility covering channel match or clash, needs, decision style, best setting, and what to do when the other person is stressed.
+- **Compare** (hidden for now): two-person compatibility view, switched off with `COMPAT_ON` in `index.html`.
 - **Six-type guide**: personality, strengths, weaknesses, do / avoid, and example lines in English and Chinese with pinyin.
 - **History**: every finished test is saved on your device, showing changes since last time.
 - **Pinyin mode**: in 中文 mode, the 拼音 button adds pinyin above all Chinese text (loads [pinyin-pro](https://github.com/zh-lx/pinyin-pro) on demand).
