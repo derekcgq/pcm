@@ -104,7 +104,11 @@ input[type=text]{font:inherit;font-size:16px;width:100%;max-width:320px;min-heig
 .sc button{min-height:48px;border:1px solid var(--line);background:transparent;border-radius:10px;font-weight:600;font-size:14px;padding:4px}
 .sc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
-.step{font-weight:600;margin-bottom:10px}
+.step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--hot);color:#fff}
+.step.s2{background:var(--ink);color:var(--bg)}
+.step i{font-style:normal;font-size:12px;font-weight:700;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.card.in{animation:slin .3s ease}@keyframes slin{from{opacity:0;transform:translateX(28px)}}
+.sc button.tapped{background:var(--hot);color:#fff;border-color:var(--hot)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
 .ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent}
 .go{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--hot);color:#fff;font-weight:700}
@@ -346,7 +350,7 @@ mGuide:["Six-type guide","六型指南"],mGuideD:["Personality, strengths, weakn
 start:["Start","开始"],resume:["Continue","继续"],seeRes:["See result","看结果"],
 nameP:["Their name (optional)","对方名字（可选）"],
 sec:{base:["Part 1 · Base — how you've always been","第一部分·基础型——你一直以来的样子"],drv:["Part 2 · Drivers — lifelong habits","第二部分·驱动力——长期习惯"],phase:["Part 3 · Phase — the last 3–6 months","第三部分·阶段型——最近3–6个月"],stress:["Part 4 · Stress — the last 3–6 months","第四部分·压力——最近3–6个月"],obase:["Part 1 · Base clues — how they usually are","第一部分·基础线索——对方平时的样子"],olate:["Part 2 · Lately — the last 3–6 months","第二部分·最近——3–6个月"]},
-most:["Tap the one MOST like you","选出最像你的"],least:["Now tap the one LEAST like you","再选出最不像你的"],mostT:["Most","最像"],leastT:["Least","最不像"],
+most:["Tap the one MOST like you","选出最像你的"],least:["Now tap the one LEAST like you","再选出最不像你的"],stepN:["Step {n} of 2","第 {n} 步，共 2 步"],undo:["Tap your “Most” again to change it.","再点一次“最像”可以改选。"],mostT:["Most","最像"],leastT:["Least","最不像"],
 lk:[["1","2","3","4","5"],["1","2","3","4","5"]],lkE:[["Not me","Very me"],["不像我","很像我"]],
 stA:[["Never","Rarely","Sometimes","Often"],["从不","很少","有时","经常"]],
 fqA:[["Never","Sometimes","Often"],["从不","有时","经常"]],
@@ -450,14 +454,15 @@ function vQuiz(){
  let body='';
  if(q.k=='fc'){
   const step=a&&a.m!=null&&a.l==null?'l':'m';
-  body=`<div class="step">${t(step=='m'?UI.most:UI.least)}</div><div class="opts">${q.p.map((k,j)=>{const isM=a&&a.m==k,isL=a&&a.l==k;return`<button class="opt${isM?' m':''}${isL?' l':''}" data-o="${k}"><span class="L">${'ABCDEF'[j]}</span><span>${t(q.o[k])}</span>${isM?`<em>${t(UI.mostT)}</em>`:isL?`<em>${t(UI.leastT)}</em>`:''}</button>`}).join('')}</div>`;
+  body=`<div class="step${step=='l'?' s2':''}"><i>${fmt(t(UI.stepN),{n:step=='m'?1:2})}</i><span>${t(step=='m'?UI.most:UI.least)}</span></div>${step=='l'?`<p class="mute" style="margin:-4px 0 10px;font-size:14px">${t(UI.undo)}</p>`:''}<div class="opts">${q.p.map((k,j)=>{const isM=a&&a.m==k,isL=a&&a.l==k;return`<button class="opt${isM?' m':''}${isL?' l':''}" data-o="${k}"><span class="L">${'ABCDEF'[j]}</span><span>${t(q.o[k])}</span>${isM?`<em>${t(UI.mostT)}</em>`:isL?`<em>${t(UI.leastT)}</em>`:''}</button>`}).join('')}</div>`;
  }else{
   const lab=q.k=='lk'?UI.lk[L()]:q.k=='st'?UI.stA[L()]:UI.fqA[L()];
   const vals=q.k=='lk'?[1,2,3,4,5]:lab.map((_,j)=>j);
   body=(q.k=='fq'?`<p class="mute" style="margin-top:0">${t(UI.obsQ)}</p>`:'')+`<div class="sc" style="--n:${vals.length}">${vals.map((v,j)=>`<button data-v="${v}" aria-pressed="${a===v}">${lab[j]}</button>`).join('')}</div>`+(q.k=='lk'?`<div class="ends"><span>${UI.lkE[L()][0]}</span><span>${UI.lkE[L()][1]}</span></div>`:'');
  }
  const who=S.mode=='obs'&&S.name?` · ${esc(S.name)}`:'';
- return `<div class="card"><div class="sec">${t(UI.sec[q.sec])}${who} · ${i+1}/${Q.length}</div><h2 class="qh">${t(q.q)}</h2>${body}
+ const fresh=S._lq!==S.mode+q.id;S._lq=S.mode+q.id;
+ return `<div class="card${fresh?' in':''}" id="qc"><div class="sec">${t(UI.sec[q.sec])}${who} · ${i+1}/${Q.length}</div><h2 class="qh">${t(q.q)}</h2>${body}
  <div class="row"><button class="ghost" id="bk" ${i==0&&!(a&&a.m!=null&&a.l==null)?'disabled':''}>← ${t(UI.back)}</button><button class="ghost" id="rs">${t(UI.restart)}</button></div></div>`;
 }
 
@@ -589,6 +594,7 @@ function render(){
  $('wrap').className='wrap'+(v=='quiz'||v=='result'?'':' one');
  $('main').innerHTML=v=='quiz'?vQuiz():v=='result'?vResult():v=='guide'?vGuide():v=='compat'?vCompat():v=='hist'?vHist():vHome();
  if(v=='quiz'||v=='result')condo();
+ if(v=='quiz'){const c=$('qc');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth',block:'start'})}
  applyPy();
  save();
 }
@@ -601,6 +607,7 @@ function advance(){
  S.i[S.mode]=Math.max(0,n);render();
 }
 
+let busy=false;
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;render();window.scrollTo({top:0});return}
  const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;render();return}
@@ -612,12 +619,13 @@ document.addEventListener('click',e=>{
   const Q=items();if(count(S.mode)==Q.length)S.view='result';else{S.view='quiz';const f=Q.findIndex(q=>!done(S.mode,q));S.i[S.mode]=f<0?0:f}
   render();window.scrollTo({top:0});return}
  if(S.view=='quiz'){
+  if(busy)return;
   const Q=items(),q=Q[S.i[S.mode]],a=A();
   const o=e.target.closest('[data-o]');
   if(o){const k=+o.dataset.o,x=a[q.id];
-   if(x&&x.m!=null&&x.l==null){if(k!=x.m){x.l=k;advance()}return}
+   if(x&&x.m!=null&&x.l==null){if(k!=x.m){x.l=k;o.classList.add('l');busy=true;setTimeout(()=>{busy=false;advance()},220)}else{delete a[q.id];render()}return}
    a[q.id]={m:k};render();return}
-  const vb=e.target.closest('[data-v]');if(vb){a[q.id]=+vb.dataset.v;advance();return}
+  const vb=e.target.closest('[data-v]');if(vb){a[q.id]=+vb.dataset.v;vb.classList.add('tapped');busy=true;setTimeout(()=>{busy=false;advance()},220);return}
   if(e.target.id=='bk'){const x=a[q.id];if(q.k=='fc'&&x&&x.m!=null&&x.l==null)delete a[q.id];else S.i[S.mode]=Math.max(0,S.i[S.mode]-1);render();return}
   if(e.target.id=='rs'){S.ans[S.mode]={};S.i[S.mode]=0;render();return}
  }
