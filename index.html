@@ -139,6 +139,15 @@ dt{color:var(--mute);font-size:14px}dd{margin:0}
 .tcard h2{font-size:clamp(26px,4vw,36px);margin-bottom:.1em}
 .tcard .sub{font-size:16px;color:var(--mute);margin-bottom:10px}
 html{scroll-padding-top:16px}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.ladder>div{border-radius:12px;padding:10px 12px;font-size:15px;border:1px solid var(--line)}
+.ladder b{display:block;font-family:"Space Grotesk","Noto Sans SC";font-size:13px;margin-bottom:2px}
+.ladder .g0{background:color-mix(in srgb,var(--hot) 4%,transparent)}.ladder .g1{background:color-mix(in srgb,var(--hot) 10%,transparent)}
+.ladder .g2{background:color-mix(in srgb,var(--hot) 20%,transparent)}.ladder .g3{background:var(--hot);color:#fff;border-color:var(--hot)}
+@media(max-width:700px){.ladder{grid-template-columns:minmax(0,1fr)}}
+.deg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:700px){.deg{grid-template-columns:minmax(0,1fr)}}
+.deg>div{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
 ruby{ruby-position:over}rt{font-size:10px;font-weight:400;color:var(--mute);letter-spacing:0}rp{display:none}
 .rubyon{line-height:2.1}
 .hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -255,6 +264,13 @@ const REC=[
  {d1:["Give one clear direction, then space.","给一个清楚的方向，然后给空间。"],d2:["Don't chase. Send one short, clear message with an easy reply, then wait.","别追。发一条简短清楚、容易回复的信息，然后等。"],ln:{en:"“No pressure. Just reply ‘yes’ or ‘later’ when you're ready.”",zh:"没压力。准备好了，回我“好”或“晚点”就行。",py:"Méi yālì. Zhǔnbèi hǎo le, huí wǒ “hǎo” huò “wǎndiǎn” jiù xíng."}},
  {d1:["Make playful contact.","用好玩的方式互动。"],d2:["Don't scold the blaming. Lighten the mood with humour, then solve it together.","别责备他们的抱怨。先用幽默缓和气氛，再一起解决。"],ln:{en:"“Okay, no more grumpy face — bubble tea's on me?”",zh:"好啦，别板着脸了——我请你喝奶茶？",py:"Hǎo la, bié bǎnzhe liǎn le — wǒ qǐng nǐ hē nǎichá?"}},
  {d1:["Offer excitement or a challenge.","提供刺激或挑战。"],d2:["Don't get pulled into the drama. Be firm, set a clear limit, and offer action.","别被卷进戏剧里。态度坚定，划清界线，然后给行动。"],ln:{en:"“Enough talking — let's go and sort it out now.”",zh:"别说了，我们现在就去搞定。",py:"Bié shuō le, wǒmen xiànzài jiù qù gǎodìng."}}];
+const DIS=[
+{sv:["Effort goes unnoticed; plans keep changing; chaos.","付出没人看到；计划一改再改；混乱。"],mk:["Over-controls; critical and petty about time, money and fairness. Gets recognition by being “right”.","过度控制；对时间、钱和公平斤斤计较。靠“我是对的”来获得认可。"],d3:["“Nobody appreciates anything I do.”","“我做什么都没人欣赏。”"],eg:["After the boss ignored their analysis, a manager rewrites your whole deck at 11pm.","老板忽视了他的分析后，经理半夜11点把你的整份简报重写。"]},
+{sv:["Broken promises; values dismissed; feeling taken for granted.","承诺被打破；价值观被忽视；付出被当成理所当然。"],mk:["Pushes beliefs, lectures, turns suspicious — “why did you really do that?” Gets respect for their convictions by preaching.","强推信念、说教、起疑心——“你到底为什么这样做？”靠说教来获得对信念的尊重。"],d3:["“People let me down; I can only rely on myself.”","“别人都让我失望，只能靠自己。”"],eg:["A parent who feels unheard starts moralising about everything, not just the issue.","觉得没被听见的家长，开始对什么事都讲大道理，而不只是那件事。"]},
+{sv:["Coldness; purely transactional talk; feeling unliked.","冷淡；只谈事情；觉得不被喜欢。"],mk:["Makes silly mistakes, puts self down. Gets attention, even negative, through mishaps.","犯低级错误、贬低自己。靠出错来获得关注，哪怕是负面的。"],d3:["“Nobody loves me.”","“没有人爱我。”"],eg:["A colleague who feels ignored sends the wrong file twice and apologises for everything.","觉得被忽视的同事连发两次错文件，对什么事都道歉。"]},
+{sv:["Being crowded, chased or over-scheduled.","被围着、被追问、行程太满。"],mk:["Withdraws, leaves things unfinished, goes silent. Gets solitude by disappearing.","退缩、事情做一半、不出声。靠消失来获得独处。"],d3:["“No one wants me around.”","“没人需要我。”"],eg:["The more you text “are you ok?”, the longer the silence gets.","你越发“你还好吗？”，沉默就越久。"]},
+{sv:["Routine; too much seriousness; being lectured.","一成不变；太严肃；被说教。"],mk:["Blames, complains, “yes, but…”. Gets contact through friction.","怪别人、抱怨、“是啊，但是……”。靠摩擦来获得互动。"],d3:["“Nobody gets me.”","“没人懂我。”"],eg:["A bored teenager picks a fight just to get a reaction.","无聊的青少年故意找茬，只为了得到回应。"]},
+{sv:["Waiting; red tape; nothing happening.","等待；繁文缛节；什么都没发生。"],mk:["Breaks rules, manipulates, creates drama. Manufactures their own excitement.","钻空子、操控、制造戏剧性。自己制造刺激。"],d3:["“Everyone abandoned me.”","“大家都抛弃了我。”"],eg:["A stalled salesperson starts office politics just to make something happen.","业绩停滞的销售员开始搞办公室政治，只为了让事情动起来。"]}];
 const D3=["At the 3rd degree, the person is in real pain. Stay calm and kind, meet their need without conditions, and don't argue. If the low mood lasts or they talk about not coping, encourage them to speak to a counsellor or doctor.","到了第三级，对方是真的很痛苦。保持冷静和善意，无条件地满足其需求，不要争辩。如果低落持续，或对方说撑不下去，请鼓励他们找辅导员或医生谈谈。"];
 
 /* ---------- self test items ---------- */
@@ -387,6 +403,16 @@ cons:["Answer consistency","答题一致性"],consV:[["Low — some answers cont
 hist:["History","历史记录"],histT:["Saved results","已存结果"],histNone:["No saved results yet. Each finished test is saved here automatically, on this device only.","还没有记录。每次完成测评会自动保存在这里，仅限本设备。"],
 del:["Delete","删除"],chg:["Since last time","与上次相比"],noChg:["no change","没有变化"],me:["Me","我"],you:["you","你"],someone:["Someone","某人"],
 histNote:["Saved only in this browser. Clearing browser data removes it.","只保存在这个浏览器里，清除浏览器数据会一并删除。"],
+distT:["How distress builds","压力是怎么形成的"],
+distE:["When a person's need goes unmet, they start getting it in a negative way. Which need is starving comes from their phase; the base shapes the words and channel they use.","需求得不到满足时，人会开始用负面的方式去获取它。哪种需求在“挨饿”取决于阶段型；基础型影响他们用的语言和渠道。"],
+dg:[[["1st degree · the driver","一级·驱动力"],["Seconds to minutes","几秒到几分钟"],["A small automatic habit that switches on when the need runs low. Everyone slips in and out of it daily. It's the early warning.","需求开始不足时自动出现的小习惯。每个人每天都会进进出出。这是早期警号。"]],
+[["2nd degree · the mask","二级·面具"],["Hours to days","几小时到几天"],["The person now gets the need in a negative way: still recognition, contact or excitement, but through conflict. This is where arguments happen.","对方开始用负面方式获取需求：仍是认可、互动或刺激，但通过冲突得到。争吵多发生在这一级。"]],
+[["3rd degree · despair","三级·绝望"],["Weeks or longer","几周或更久"],["They give up on getting the need met and feel rejected, abandoned or unwanted.","对方放弃获取需求，觉得被拒绝、被抛弃或不被需要。"]]],
+accT:["What speeds it up","什么会加速"],
+acc:[["Being spoken to in the wrong channel, e.g. feelings-talk to a Thinker or open questions to an Imaginer.","用错沟通渠道，例如对思考者只谈感受，或对想象者问开放式问题。"],["The body: poor sleep, ongoing stress (high cortisol), hunger, illness and hormonal shifts all lower the threshold. The same unmet need tips someone over faster on a bad-sleep week.","身体状态：睡眠不足、长期压力（皮质醇偏高）、饥饿、生病和荷尔蒙变化都会降低门槛。同样的需求没被满足，睡不好的那周更容易失控。"],["Time: the longer the phase need goes unmet, the deeper the degree.","时间：阶段型需求越久得不到满足，压力就越深。"]],
+keyT:["Don't fight the mask — feed the need","别和面具斗——去满足需求"],
+key:["Arguing with a Persister's lecture gives them more to defend. Chasing a withdrawn Imaginer takes away more of their solitude. Meet the need directly and the mask usually drops.","和坚持者的说教争辩，只会给他们更多要捍卫的东西；追着退缩的想象者，只会夺走他们更多的独处。直接满足需求，面具通常就会放下。"],
+starveL:["What starves the need","什么让需求“挨饿”"],mkL:["2nd · the mask","二级·面具"],d1S:["1st · driver","一级·驱动力"],d3S:["3rd · despair","三级·绝望"],egL:["Real-life example","真实例子"],
 pyFail:["Pinyin could not load. Check your connection.","拼音加载失败，请检查网络。"]
 };
 const L=()=>S.lang=='zh'?1:0;
@@ -499,16 +525,28 @@ function vResult(){
  <p class="note">${t(UI.note)}</p></div>`;
 }
 
+function distHTML(){
+ return `<section class="card tcard" id="dist" style="border-top-color:var(--hot)"><h2>${t(UI.distT)}</h2>
+ <p><b>${t(UI.distE)}</b></p>
+ <div class="deg">${UI.dg.map((d,k)=>`<div class="ladder" style="display:block;margin:0;padding:0;border:0"><div class="g${k+1}" style="height:100%"><b>${t(d[0])}</b><div style="font-size:13px;opacity:.85;margin-bottom:4px">${t(d[1])}</div>${t(d[2])}</div></div>`).join('')}</div>
+ <div class="h4">${t(UI.accT)}</div><ul>${UI.acc.map(a=>`<li>${t(a)}</li>`).join('')}</ul>
+ <div class="ex"><div class="h4">${t(UI.keyT)}</div>${t(UI.key)}</div>
+ </section>`;
+}
 function vGuide(){
  return `<div class="hero"><h1>${t(UI.mGuide)}</h1><p class="mute">${t(UI.gIntro)}</p></div>
- <div class="jump">${TY.map((y,i)=>`<a href="#t${i}" style="background:${COL[i]}">${y.n[0]} · ${y.n[1]}</a>`).join('')}</div>
+ <div class="jump"><a href="#dist" style="background:var(--hot)">${t(UI.distT)}</a>${TY.map((y,i)=>`<a href="#t${i}" style="background:${COL[i]}">${y.n[0]} · ${y.n[1]}</a>`).join('')}</div>
+ ${distHTML()}
  ${TY.map((y,i)=>`<section class="card tcard" id="t${i}" style="border-top-color:${COL[i]}">
   <h2>${N(i)}</h2><div class="sub">${L()?y.n[0]:y.n[1]} · ${y.py}</div>
   <p style="margin-top:0"><b>${t(y.ess)}</b></p>
-  <dl><dt>${t(UI.per)}</dt><dd>${t(y.per)}</dd><dt>${t(UI.ch)}</dt><dd>${t(y.ch)}</dd><dt>${t(UI.need)}</dt><dd>${t(y.need)}</dd><dt>${t(UI.ms)}</dt><dd>${t(MS[i])}</dd><dt>${t(UI.env)}</dt><dd>${t(ENV[i])}</dd><dt>${t(UI.dr)}</dt><dd>${t(y.dr)}</dd><dt>${t(UI.stL)}</dt><dd>${t(y.st)}</dd></dl>
+  <dl><dt>${t(UI.per)}</dt><dd>${t(y.per)}</dd><dt>${t(UI.ch)}</dt><dd>${t(y.ch)}</dd><dt>${t(UI.need)}</dt><dd>${t(y.need)}</dd><dt>${t(UI.ms)}</dt><dd>${t(MS[i])}</dd><dt>${t(UI.env)}</dt><dd>${t(ENV[i])}</dd></dl>
   <div class="two"><div><div class="h4">${t(UI.str)}</div><p style="margin:.2em 0">${t(y.str)}</p></div><div><div class="h4">${t(UI.wk)}</div><p style="margin:.2em 0">${t(y.wk)}</p></div>
   <div><div class="h4">${t(UI.do)}</div>${lst(y.do)}</div><div><div class="h4">${t(UI.dont)}</div>${lst(y.dont)}</div></div>
   ${exHTML(y.ex,t(UI.exL))}${exHTML(y.px,t(UI.pxL))}
+  <div class="h4" style="margin-top:14px">${t(UI.distT)}</div>
+  <div class="ladder"><div class="g0"><b>${t(UI.starveL)}</b>${t(DIS[i].sv)}</div><div class="g1"><b>${t(UI.d1S)}</b>${t(y.dr)}</div><div class="g2"><b>${t(UI.mkL)}</b>${t(DIS[i].mk)}</div><div class="g3"><b>${t(UI.d3S)}</b>${t(DIS[i].d3)}</div></div>
+  <p style="margin:.4em 0"><span class="h4">${t(UI.egL)}:</span> ${t(DIS[i].eg)}</p>
   <div class="h4" style="margin-top:14px">${t(UI.rec)}</div>${recHTML(i,0)}
  </section>`).join('')}
  <p class="note">${t(UI.note)}</p>`;
